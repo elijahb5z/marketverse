@@ -72,6 +72,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: app-*
           path: out
           merge-multiple: true
       - uses: softprops/action-gh-release@v2

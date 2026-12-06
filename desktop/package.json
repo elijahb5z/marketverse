@@ -1,0 +1,78 @@
+{
+  "name": "marketverse-desktop-build",
+  "private": true,
+  "description": "Baut die MARKETVERSE Desktop-Apps (Windows 64/32 Bit, Mac) aus der Web-Version.",
+  "scripts": {
+    "copy-web": "node copy-web.mjs",
+    "start": "npm run copy-web && electron app",
+    "dist:win": "npm run copy-web && electron-builder --win --x64 --ia32 --publish never",
+    "dist:mac": "npm run copy-web && electron-builder --mac --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "~43",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.marketverse.desktop",
+    "productName": "MARKETVERSE",
+    "copyright": "MARKETVERSE ??? nur virtuelles Geld",
+    "directories": {
+      "app": "app",
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "web/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "ia32"
+          ]
+        }
+      ],
+      "artifactName": "MARKETVERSE-Windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MARKETVERSE",
+      "language": "1031"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "MARKETVERSE-Mac.${ext}",
+      "identity": "-",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "minimumSystemVersion": "11.0"
+    },
+    "dmg": {
+      "title": "MARKETVERSE"
+    }
+  }
+}

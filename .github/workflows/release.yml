@@ -1,0 +1,88 @@
+# Baut bei jedem Push: Web-Version (GitHub Pages) + Desktop-Apps (Windows 64/32 Bit, Mac)
+# und legt die Apps als "Release" zum Herunterladen ab.
+# Dieses Repository enthält nur die fertig gebaute App, nicht den Quellcode.
+name: Veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            cmd: npx electron-builder --win --x64 --ia32 --publish never
+            files: |
+              desktop/release/MARKETVERSE-Windows-x64.exe
+              desktop/release/MARKETVERSE-Windows-ia32.exe
+          - os: macos-latest
+            cmd: npx electron-builder --mac --universal --publish never
+            files: |
+              desktop/release/MARKETVERSE-Mac.dmg
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node copy-web.mjs
+      - run: ${{ matrix.cmd }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    needs: desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: MARKETVERSE ${{ github.run_number }}
+          make_latest: true
+          body: |
+            MARKETVERSE als App – kostenlos, nur mit virtuellem Geld.
+            - Windows 64-Bit: MARKETVERSE-Windows-x64.exe
+            - Windows 32-Bit: MARKETVERSE-Windows-ia32.exe
+            - Mac (Apple Silicon + Intel): MARKETVERSE-Mac.dmg
+            Die Apps sind nicht kostenpflichtig signiert. Beim ersten Öffnen erscheint deshalb eine Warnung (Anleitung im Download-Bereich der App).
+          files: out/*

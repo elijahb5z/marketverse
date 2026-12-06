@@ -1,0 +1,8 @@
+{
+  "name": "marketverse",
+  "productName": "MARKETVERSE",
+  "version": "1.0.0",
+  "description": "MARKETVERSE – Trade the market. Build your universe. Nur virtuelles Geld.",
+  "author": "MARKETVERSE",
+  "main": "main.cjs"
+}
